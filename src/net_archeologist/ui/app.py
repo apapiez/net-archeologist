@@ -20,6 +20,7 @@ from PySide6.QtWidgets import (
 )
 
 from net_archeologist.demo import PAGES
+from net_archeologist.ui.local_interfaces import LocalInterfaces
 
 
 class DiscoveryReplay(QThread):
@@ -105,6 +106,9 @@ class MainWindow(QMainWindow):
         self.navigation.setFixedWidth(175)
         self.pages = QStackedWidget()
         self.discovery = DiscoveryControls()
+        self.local_interfaces = LocalInterfaces()
+        self.close_pending = False
+        self.local_interfaces.read_finished.connect(self.finish_pending_close)
 
         for page in PAGES:
             self.navigation.addItem(page.title)
@@ -123,6 +127,7 @@ class MainWindow(QMainWindow):
 
             if page.title == "Discovery":
                 layout.addWidget(self.discovery)
+                layout.addWidget(self.local_interfaces, 1)
             if page.columns:
                 table = QTableWidget(len(page.rows), len(page.columns))
                 table.setAccessibleName(f"{page.title} examples")
@@ -134,7 +139,7 @@ class MainWindow(QMainWindow):
                 table.resizeColumnsToContents()
                 table.horizontalHeader().setStretchLastSection(True)
                 layout.addWidget(table)
-            else:
+            elif page.title != "Discovery":
                 layout.addStretch()
             self.pages.addWidget(view)
 
@@ -146,9 +151,17 @@ class MainWindow(QMainWindow):
         layout.addWidget(self.navigation)
         layout.addWidget(self.pages, 1)
         self.setCentralWidget(root)
-        self.statusBar().showMessage("Offline demo · Synthetic data")
+        self.statusBar().showMessage("Offline workbench")
+
+    def finish_pending_close(self) -> None:
+        if self.close_pending:
+            self.close()
 
     def closeEvent(self, event: QCloseEvent) -> None:
+        if self.local_interfaces.worker is not None:
+            self.close_pending = True
+            event.ignore()
+            return
         self.discovery.shutdown()
         super().closeEvent(event)
 

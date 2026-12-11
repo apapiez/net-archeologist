@@ -16,7 +16,9 @@ OBSERVED_AT = "2026-01-01 12:00 UTC"
 
 PAGES = (
     DemoPage("Overview", "Explore the workbench using a synthetic network example."),
-    DemoPage("Discovery", "Replay a synthetic discovery session entirely offline."),
+    DemoPage(
+        "Discovery", "Read local interface configuration or replay the synthetic discovery demo."
+    ),
     DemoPage(
         "Device Inventory",
         "Example address and interface observations.",
