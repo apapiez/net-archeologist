@@ -1,0 +1,12 @@
+{
+  "Routes": [
+    {"DestinationPrefix":"0.0.0.0/0","NextHop":"192.0.2.1","InterfaceIndex":12,"InterfaceAlias":"Ethernet","RouteMetric":0},
+    {"DestinationPrefix":"0.0.0.0/0","NextHop":"198.51.100.1","InterfaceIndex":21,"InterfaceAlias":"Example VPN","RouteMetric":10},
+    {"DestinationPrefix":"::/0","NextHop":"fe80::1%12","InterfaceIndex":12,"InterfaceAlias":"Ethernet","RouteMetric":15},
+    {"DestinationPrefix":"fe80::%12/64","NextHop":"::","InterfaceIndex":12,"InterfaceAlias":"Ethernet","RouteMetric":256}
+  ],
+  "Interfaces": [
+    {"Family":"IPv4","InterfaceIndex":12,"InterfaceMetric":5},
+    {"Family":"IPv6","InterfaceIndex":12,"InterfaceMetric":25}
+  ]
+}
