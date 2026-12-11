@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "net-archeologist"
+version = "0.1.0.dev0"
+description = "Evidence-driven network documentation workbench"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = ["PySide6>=6.8,<7"]
+
+[project.scripts]
+net-archeologist = "net_archeologist.ui.app:main"
+
+[dependency-groups]
+test = ["pytest>=8", "pytest-qt>=4.4"]
+lint = ["ruff>=0.11"]
+dev = [{include-group = "test"}, {include-group = "lint"}]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+qt_api = "pyside6"
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]

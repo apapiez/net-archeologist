@@ -32,3 +32,7 @@ Python 3.12+, PySide6, pytest, ruff, standard library SQLite and subprocess; con
 
 ## Safety
 No automatic privilege escalation, device writes or credential guessing. Explicit target confirmation, cancellation, timeouts and bounded scan scope. Local storage by default; redact exports and keep real network data out of Git.
+
+## Application shell
+
+The `net_archeologist.ui` package provides the PySide6 workbench. The `net_archeologist.demo` module holds Qt-independent synthetic data. Discovery replays progress on a cancellable worker. See [ADR 0002](decisions/0002-qt-workbench-shell.md) and the [installation and launch steps](../README.md#run-the-workbench).
