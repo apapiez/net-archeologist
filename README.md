@@ -7,7 +7,7 @@ Turn local configuration, ARP, Nmap and managed-switch observations into an expl
 
 ## Run the workbench
 
-The v0.1.0 development shell runs with Python 3.12 or newer and targets Windows and macOS. The eight views use synthetic data. In Discovery, select **Run demo** to replay sample progress or **Cancel** to stop it. The demo performs no live collection.
+The v0.1.0 development shell runs with Python 3.12 or newer and targets Windows and macOS. The workbench opens with synthetic examples. In Discovery, select **Read local interfaces** to show adapters, OS-reported state, IPv4 and IPv6 addresses, and prefixes for this computer. The read uses local OS configuration and keeps results in memory. Select **Run demo** to replay sample progress or **Cancel** to stop it.
 
 On macOS, create and activate a virtual environment from the repository root.
 
