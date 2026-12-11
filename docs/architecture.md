@@ -40,3 +40,7 @@ The `net_archeologist.ui` package provides the PySide6 workbench. The `net_arche
 ## Local interface inventory
 
 Discovery reads local interface addresses and operational state through psutil on a worker thread after the operator requests it. See [ADR 0003](decisions/0003-local-interface-inventory.md).
+
+## Local route inventory
+
+Discovery reads active IPv4 and IPv6 routing tables after the operator selects **Read local routes**. See [ADR 0004](decisions/0004-local-route-inventory.md).

@@ -157,3 +157,91 @@ def test_close_during_local_interface_read(qtbot, monkeypatch):
 
     qtbot.waitUntil(lambda: not window.isVisible())
     assert window.local_interfaces.worker is None
+
+
+def test_read_local_routes_from_discovery(qtbot, monkeypatch):
+    from datetime import UTC, datetime
+
+    from PySide6.QtWidgets import QTabWidget
+
+    from net_archeologist.discovery.routes import LocalRoute, RouteInventory
+    from net_archeologist.ui import local_routes
+
+    gui_thread = QThread.currentThread()
+    calls = []
+    responses = iter(
+        (
+            (LocalRoute(6, "::/0", "fe80::1%12", "Ethernet", True, 0, 25, 12),),
+            (),
+            OSError("Synthetic private detail"),
+        )
+    )
+
+    def collect(cancelled):
+        calls.append(QThread.currentThread())
+        assert not cancelled()
+        response = next(responses)
+        if isinstance(response, OSError):
+            raise response
+        return RouteInventory(datetime.now(UTC), "Synthetic OS", response)
+
+    monkeypatch.setattr(local_routes, "collect_routes", collect)
+    window = MainWindow()
+    qtbot.addWidget(window)
+    window.show()
+    window.navigation.setCurrentRow(1)
+    tabs = window.pages.currentWidget().findChild(QTabWidget)
+    assert tabs.tabText(1) == "Routes"
+    tabs.setCurrentIndex(1)
+    panel = window.local_routes
+    assert panel.isVisible()
+    assert not calls
+
+    def read():
+        with qtbot.waitSignal(panel.read_finished):
+            qtbot.mouseClick(panel.read_button, Qt.MouseButton.LeftButton)
+        assert panel.read_button.isEnabled()
+
+    read()
+    assert "No IPv4 routes" in panel.status.text()
+    assert "1 default" in panel.status.text()
+    assert panel.table.rowCount() == 1
+    assert [panel.table.item(0, col).text() for col in range(6)] == [
+        "IPv6",
+        "Default",
+        "fe80::1%12",
+        "Ethernet (12)",
+        "0",
+        "25",
+    ]
+    read()
+    assert "No IPv6 routes" in panel.status.text()
+    assert panel.table.rowCount() == 0
+    read()
+    assert panel.status.text() == "Could not read local routes. Try again."
+    assert panel.table.rowCount() == 0
+    assert len(calls) == 3 and all(thread != gui_thread for thread in calls)
+
+
+def test_cancel_local_route_read(qtbot, monkeypatch):
+    from time import monotonic, sleep
+
+    from net_archeologist.discovery.routes import RouteReadCancelled
+    from net_archeologist.ui import local_routes
+
+    def collect(cancelled):
+        deadline = monotonic() + 2
+        while not cancelled():
+            if monotonic() >= deadline:
+                raise AssertionError("Route read did not receive cancellation")
+            sleep(0.01)
+        raise RouteReadCancelled
+
+    monkeypatch.setattr(local_routes, "collect_routes", collect)
+    window = MainWindow()
+    qtbot.addWidget(window)
+    window.local_routes.read()
+    with qtbot.waitSignal(window.local_routes.read_finished):
+        window.local_routes.cancel()
+    assert window.local_routes.status.text() == "Route read cancelled."
+    assert window.local_routes.read_button.isEnabled()

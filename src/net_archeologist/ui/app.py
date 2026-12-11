@@ -15,12 +15,14 @@ from PySide6.QtWidgets import (
     QStackedWidget,
     QTableWidget,
     QTableWidgetItem,
+    QTabWidget,
     QVBoxLayout,
     QWidget,
 )
 
 from net_archeologist.demo import PAGES
 from net_archeologist.ui.local_interfaces import LocalInterfaces
+from net_archeologist.ui.local_routes import LocalRoutes
 
 
 class DiscoveryReplay(QThread):
@@ -107,8 +109,11 @@ class MainWindow(QMainWindow):
         self.pages = QStackedWidget()
         self.discovery = DiscoveryControls()
         self.local_interfaces = LocalInterfaces()
+        self.local_routes = LocalRoutes()
         self.close_pending = False
         self.local_interfaces.read_finished.connect(self.finish_pending_close)
+
+        self.local_routes.read_finished.connect(self.finish_pending_close)
 
         for page in PAGES:
             self.navigation.addItem(page.title)
@@ -127,7 +132,10 @@ class MainWindow(QMainWindow):
 
             if page.title == "Discovery":
                 layout.addWidget(self.discovery)
-                layout.addWidget(self.local_interfaces, 1)
+                local_configuration = QTabWidget()
+                local_configuration.addTab(self.local_interfaces, "Interfaces")
+                local_configuration.addTab(self.local_routes, "Routes")
+                layout.addWidget(local_configuration, 1)
             if page.columns:
                 table = QTableWidget(len(page.rows), len(page.columns))
                 table.setAccessibleName(f"{page.title} examples")
@@ -158,7 +166,8 @@ class MainWindow(QMainWindow):
             self.close()
 
     def closeEvent(self, event: QCloseEvent) -> None:
-        if self.local_interfaces.worker is not None:
+        self.local_routes.cancel()
+        if self.local_interfaces.worker is not None or self.local_routes.worker is not None:
             self.close_pending = True
             event.ignore()
             return
